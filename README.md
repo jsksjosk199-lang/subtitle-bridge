@@ -14,6 +14,10 @@ python skills/subtitle-bridge/scripts/subtitle_bridge.py examples/source.srt exa
 
 The example flags a cue starting 250 ms late and a third cue missing entirely. Add `--format json` for automation and set `--tolerance-ms` to match the handoff spec. The default is 80 ms per cue boundary. The tool reports overlaps within each file and identifies a uniform shift when every boundary moved together.
 
+## Working with a rolling transcript
+
+If the source repeats an earlier line in every new cue, [review the repeats in Caption Pace](https://jsksjosk199-lang.github.io/caption-pace/youtube-subtitle-cleaner/) **before** translation. Save a new SRT and use it as the shared timing reference for both languages. Cleaning only one side of an existing pair can change the cue count and break one-to-one alignment.
+
 ## Use it with an agent
 
 Copy `skills/subtitle-bridge/` into your client's skills directory. Try “Check the Mandarin SRT against the approved English timings. Use an 80 ms tolerance and list cues to review.”
