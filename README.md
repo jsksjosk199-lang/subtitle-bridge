@@ -2,6 +2,8 @@
 
 **Check a translated subtitle track against the original timing.**
 
+[简体中文](README.zh-CN.md) · [Example source](examples/source.srt) · [Example translation](examples/localized.srt)
+
 After localization, a cue can get nudged out of sync and the last line can disappear during export. Compare two SRT tracks and get precise cue IDs, file lines, and millisecond deltas.
 
 ## Try it
@@ -13,6 +15,8 @@ python skills/subtitle-bridge/scripts/subtitle_bridge.py examples/source.srt exa
 ```
 
 The example flags a cue starting 250 ms late and a third cue missing entirely. Add `--format json` for automation and set `--tolerance-ms` to match the handoff spec. The default is 80 ms per cue boundary. The tool reports overlaps within each file and identifies a uniform shift when every boundary moved together.
+
+Keep a blank line between cues. If a second complete timing line appears inside a cue, the checker stops with exit 2 and points to that line. Check both files for a missing separator before rerunning. Arrows in ordinary dialogue such as `A --> B` are fine.
 
 ## Working with a rolling transcript
 

@@ -50,6 +50,12 @@ def read_srt(path):
         timing = TIMING.fullmatch(timing_text)
         if not timing:
             raise ValueError(f"{path}:{timing_line}: invalid SubRip timing")
+        # Without a blank separator, a second timing line used to be consumed
+        # as dialogue. This could report a pass after silently dropping a cue.
+        for text_line, text in block[2:]:
+            if TIMING.fullmatch(text):
+                raise ValueError(f"{path}:{text_line}: unexpected timing line inside cue {index.strip()}. "
+                                 "Check for a missing blank line before the next cue ID.")
         number = int(index)
         if number in cues:
             raise ValueError(f"{path}:{line}: duplicate cue ID {number}")
@@ -147,13 +153,15 @@ def main(argv=None):
             print(f"Uniform boundary shift: {report['uniform_shift_ms']:+d} ms")
         for item in report["findings"]:
             if item["kind"] == "timing_drift":
-                print(f"localized cue {item['localized_cue']} (line {item['localized_line']}): "
+                print(f"source cue {item['source_cue']} (line {item['source_line']}) -> "
+                      f"localized cue {item['localized_cue']} (line {item['localized_line']}): "
                       f"start {item['start_delta_ms']:+d} ms, end {item['end_delta_ms']:+d} ms")
             else:
                 track = item.get("track") or ("source" if item["kind"] == "missing_cue" else "localized")
                 kind = item["kind"].replace("_", " ")
                 other = f" with cue {item['other_cue']}" if "other_cue" in item else ""
-                print(f"{track} cue {item['cue']} (line {item['line']}): {kind}{other}")
+                duration = f" ({item['overlap_ms']} ms)" if "overlap_ms" in item else ""
+                print(f"{track} cue {item['cue']} (line {item['line']}): {kind}{other}{duration}")
     return 0 if report["passed"] else 1
 
 

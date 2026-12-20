@@ -11,3 +11,5 @@ description: Compare timing and cue coverage of a source SRT and a localized SRT
 4. Report a uniform shift only if all paired boundaries show the same shift. If cues were intentionally split or merged, obtain the intended alignment before making a sync judgment.
 
 The checker reads UTF-8 SRT and leaves both tracks untouched. It compares timestamps and structure. Audio sync, translation quality and legibility need separate review.
+
+Exit 0 means no findings, 1 means there are findings, and 2 means input or options prevented a comparison. For an unexpected timing line inside a cue, report the file and line from stderr and check for a missing blank separator before the next cue ID. Do not infer cue coverage from incomplete input.
